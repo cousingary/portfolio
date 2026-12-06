@@ -1,65 +1,33 @@
-# A Genuinely Free AI Stack
+# Engineering stack and operating principles
 
-*Production-grade. Unattended. Zero cost.*
+This page documents the tools and design patterns behind the projects in my [engineering portfolio](README.md). It is intentionally about capabilities and tradeoffs, not transient claims about model pricing or free-tier quotas.
 
----
+## Core technologies
 
-Every "free AI" product announced in the last two years has a ceiling, a credit card field, or a pivot to paid buried in the terms. This is a working production stack — pipelines that run on a VPS overnight, unattended, generating content at scale — with zero API spend on the LLM layer.
+| Layer | Tools |
+| --- | --- |
+| Languages | Go, Python, JavaScript, PHP, SQL, Bash |
+| AI integration | OpenAI, Anthropic, Google Gemini and other model-provider APIs; structured output validation; CLI-based coding agents |
+| Data | SQLite (including WAL), PostgreSQL/Supabase, JSON/JSON-LD, REST interfaces |
+| Integration | Marketplace and commerce APIs, web extraction, WordPress/WooCommerce, scheduled publishing |
+| Infrastructure | Linux VPS, Cloudflare, Git, GitHub Actions, shell automation |
+| Verification | Unit and integration tests, schema checks, deterministic validation, immutable evidence, quarantine |
 
-This is not a list of free trials.
+Actual model providers and quotas vary by workload and over time. Provider switching and hard spend limits are therefore treated as operational requirements, rather than assumptions that any one service will remain cheap or available.
 
-## The stack
+## Engineering priorities
 
-| Provider | Free Tier | Best for |
-|----------|-----------|---------|
-| **Gemini Flash** (Google) | Generous daily limits, no card | Bulk work: ingestion, tagging, classification, content at scale |
-| **Groq** | Free tier, rate-limited | Ultra-fast inference: real-time classification, quick ops |
-| **OpenRouter** | 29 free models, 200 req/day | Model variety: route to Llama 4, DeepSeek R1, Qwen3, Mistral, Gemma by task |
+1. **Constrain before execution.** Define file scope, commands, network access, budgets, and success conditions before invoking an autonomous agent. See [Governator](https://github.com/cousingary/governator).
+2. **Verify before publishing.** Validate results independently of the model, preserve failure evidence, and quarantine non-passing artifacts. See [Assayer](https://github.com/cousingary/assayer).
+3. **Make failures recoverable.** Prefer durable queues, atomic claims, retry ceilings, and auditable state transitions over best-effort background scripts.
+4. **Measure cost per accepted result.** A low token price is not meaningful if it produces unusable outputs, repeated retries, or operator cleanup.
+5. **Keep the system smaller than the problem.** Choose simple interfaces and observable behavior before adding orchestration layers.
 
-These three cover every unattended pipeline task. Nothing else is needed.
+## Examples
 
-## The 29 free models on OpenRouter
+- [Governator](https://github.com/cousingary/governator): Go supervisor and policy-bound agent execution.
+- [Assayer](https://github.com/cousingary/assayer): Python validation and durable quarantine.
+- [Lazada review schema updater](https://github.com/cousingary/lazada-review-schema-updater): commerce API and schema workflow.
+- [Tarotsmith horoscope pipeline](https://github.com/cousingary/tarotsmith-horoscopes-demo): structured content generation, editing, and publishing.
 
-OpenRouter maintains a free tier that routes across models from Meta, Google, Mistral, DeepSeek, NVIDIA, Alibaba, and others. Key models as of early 2026:
-
--  — strong general reasoning, reliable tool calling (1M context)
--  — fast, efficient (512k context)
--  — chain-of-thought reasoning (164k context)
--  — coding and analysis (128k context)
--  — large-scale reasoning (128k context)
--  — instruction following, multilingual (128k context)
--  — Google-tuned general use (128k context)
--  — long-context tasks (262k context)
--  — auto-router: picks the best available free model for your request (200k context)
-
-Rate limits: 200 requests/day, 20/minute. Enough for most pipelines.
-
-## How to use it
-
-All three APIs are OpenAI-compatible. Drop-in setup:
-
-
-
-No billing setup. No credit card. No trial clock.
-
-## The routing logic
-
-Not every task needs the same model. The hierarchy I use in production:
-
-1. **Gemini Flash** — first choice for all bulk/unattended work. Highest free limits.
-2. **Groq** — when latency matters (real-time ops, user-facing classification).
-3. **OpenRouter free** — when you want model variety, longer context, or a reasoning-capable model without paying for it.
-
-Paid APIs (DeepSeek, OpenAI, Anthropic) exist in the stack but are reserved for specific protected pipelines. The free tier handles everything else.
-
-## Why this matters
-
-The narrative around AI costs assumes a paid API is the baseline. It is not. A developer who understands model routing can build production pipelines — real ones, running continuously, generating real output — at zero LLM cost.
-
-This stack runs [Tarotsmith](https://tarotsmith.net), a multi-agent article pipeline, a morning brief system, a property listing video generator, and several other projects. All unattended. All free on the LLM layer.
-
-The infrastructure argument for AI being expensive is, at present, a choice — not a technical constraint.
-
----
-
-*See also: [Free Used to Mean Free](FREE.md)*
+The public repositories provide runnable code or architecture documentation at differing levels of completeness. Private business integrations are described as such rather than presented as open-source implementations.
